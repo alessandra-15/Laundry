@@ -76,6 +76,7 @@ if (!function_exists('wf_detect_role')) {
             'book_service.php',
             'payments.php',
             'notifications.php',
+            'notifications_api.php',
             'profile.php',
         ];
 

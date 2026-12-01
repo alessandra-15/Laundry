@@ -1,3 +1,6 @@
+-- !! DO NOT RUN. Superseded by 006_restore_booking_online_status.sql.
+-- !! The application still writes Pending/Processing/Ready/Completed/Cancelled,
+-- !! so this ENUM makes every online booking status update save as blank.
 -- Migration to simplify status column
 -- Change status enum from ('Pending','Processing','Ready','Completed','Cancelled')
 -- to ('Active','Inactive')

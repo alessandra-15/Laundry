@@ -95,52 +95,30 @@ if (!function_exists('notify_customer')) {
     function notify_customer(mysqli $conn, array $opts): bool {
         $sent = false;
 
-        $hasNotif = false;
-        if ($res = $conn->query("SHOW TABLES LIKE 'notifications'")) {
-            $hasNotif = ($res->num_rows > 0);
-            $res->free();
-        }
-        if ($hasNotif) {
-            $cols = [];
-            $res = $conn->query("SHOW COLUMNS FROM notifications");
-            if ($res) while ($r = $res->fetch_assoc()) $cols[] = strtolower($r['Field']);
-
-            $fields = [];
-            $values = [];
-            $types  = '';
-
-            $map = [
-                'customer_id' => $opts['customer_id'] ?? null,
-                'online_id'   => $opts['online_id']   ?? null,
-                'title'       => $opts['subject']     ?? 'Payment Verified',
-                'subject'     => $opts['subject']     ?? 'Payment Verified',
-                'message'     => $opts['message']     ?? '',
-                'body'        => $opts['message']     ?? '',
-                'channel'     => 'system',
-                'type'        => 'payment',
-                'status'      => 'unread',
-                'is_read'     => 0,
-                'created_at'  => date('Y-m-d H:i:s'),
-                'timestamp'   => date('Y-m-d H:i:s'),
-                'recipient'   => $opts['name'] ?? '',
-                'contact'     => $opts['contact'] ?? '',
-                'email'       => $opts['email'] ?? '',
-            ];
-            foreach ($map as $col => $val) {
-                if (in_array($col, $cols, true) && $val !== null) {
-                    $fields[] = "`$col`";
-                    $values[] = $val;
-                    $types   .= is_int($val) ? 'i' : 's';
-                }
+        /* In-app notification: customers read theirs from notifications_user. */
+        $online_id   = isset($opts['online_id']) ? (int)$opts['online_id'] : 0;
+        $customer_id = isset($opts['customer_id']) ? (int)$opts['customer_id'] : 0;
+        if ($customer_id <= 0 && $online_id > 0) {
+            if ($stmt = $conn->prepare("SELECT customer_id FROM booking_online WHERE id = ? LIMIT 1")) {
+                $stmt->bind_param('i', $online_id);
+                $stmt->execute();
+                $stmt->bind_result($found_customer);
+                if ($stmt->fetch()) $customer_id = (int)$found_customer;
+                $stmt->close();
             }
-            if ($fields) {
-                $sql = "INSERT INTO notifications (" . implode(',', $fields) . ") VALUES (" .
-                       implode(',', array_fill(0, count($fields), '?')) . ")";
-                if ($stmt = $conn->prepare($sql)) {
-                    $stmt->bind_param($types, ...$values);
-                    $sent = $stmt->execute();
-                    $stmt->close();
-                }
+        }
+        if ($customer_id > 0) {
+            $title   = mb_substr($opts['subject'] ?? 'Payment Verified', 0, 150);
+            $message = mb_substr($opts['message'] ?? '', 0, 255);
+            $booking = $online_id > 0 ? $online_id : null;
+            $link    = $online_id > 0 ? "booking_details.php?id={$online_id}" : null;
+            $sql = "INSERT INTO notifications_user
+                    (user_id, title, type, icon, message, link, booking_id, status, is_read, created_at)
+                    VALUES (?, ?, 'payment', 'fas fa-check-circle', ?, ?, ?, 'pending', 0, NOW())";
+            if ($stmt = $conn->prepare($sql)) {
+                $stmt->bind_param('isssi', $customer_id, $title, $message, $link, $booking);
+                $sent = $stmt->execute();
+                $stmt->close();
             }
         }
 

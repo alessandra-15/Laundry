@@ -1,12 +1,20 @@
 <?php
-$page_title = "GCash Payment - Mang TV Laundry Shop";
-include 'db_connect.php';
+/**
+ * gcash_payment.php — retired.
+ * This old page recorded a GCash payment as Paid with no staff check.
+ * GCash proofs are now uploaded on payments.php and verified by staff,
+ * so every request is sent there.
+ */
 require_once __DIR__ . '/session_config.php';
-
 if (!isset($_SESSION['customer_id'])) {
     header("Location: login.php");
     exit();
 }
+header("Location: payments.php");
+exit();
+
+$page_title = "GCash Payment - Mang TV Laundry Shop";
+include 'db_connect.php';
 
 $customer_id = $_SESSION['customer_id'];
 $booking_id = isset($_REQUEST['booking_id']) ? (int)$_REQUEST['booking_id'] : 0;

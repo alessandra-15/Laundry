@@ -1230,7 +1230,9 @@ function escapeHtml(str) {
         .catch(() => initSSE());
 
     function initSSE() {
-        if (!window.EventSource) {
+        // notifications_sse.php is not deployed (free hosting cannot hold
+        // long-lived connections), so poll notifications_api.php instead.
+        if (true || !window.EventSource) {
             startFallbackPolling();
             return;
         }

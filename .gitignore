@@ -20,3 +20,10 @@ washflow_live_import.sql
 
 # Generated at deploy time from GitHub secrets
 db_config.php
+
+# Database dumps in the project root (customer data) - never commit.
+# Migrations live in migrations/ and are not affected.
+/*.sql
+
+# Diagnostic pages must never be deployed
+diagnose.php
