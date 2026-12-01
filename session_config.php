@@ -70,6 +70,7 @@ if (!function_exists('wf_detect_role')) {
         $customer_pages = [
             'login.php',
             'register.php',
+            'forgot_password.php',
             'userdashboard.php',
             'my_bookings.php',
             'booking_details.php',

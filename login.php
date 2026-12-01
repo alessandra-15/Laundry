@@ -897,6 +897,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <?php endif; ?>
 
+                    <?php if (isset($_GET['reset'])): ?>
+                    <div class="wf-alert wf-alert-success">
+                        <i class="fas fa-check-circle"></i>
+                        <div>Your password has been reset. You can now sign in with your new password.</div>
+                    </div>
+                    <?php endif; ?>
+
                     <form id="wfLoginForm" method="POST" action="login.php" novalidate>
                         <?= csrf_field() ?>
 
@@ -927,7 +934,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <input type="checkbox" id="wfRememberMe" name="rememberMe">
                                 <span>Remember me</span>
                             </label>
-                            <a href="#" class="wf-forgot">Forgot Password?</a>
+                            <a href="forgot_password.php" class="wf-forgot">Forgot Password?</a>
                         </div>
 
                         <button type="submit" class="wf-btn-primary" id="wfLoginBtn">
