@@ -36,6 +36,9 @@ TEST_CUSTOMER_PASSWORD = os.environ.get("WASHFLOW_TEST_CUSTOMER_PASSWORD", "Test
 TEST_ADMIN_USERNAME = os.environ.get("WASHFLOW_TEST_ADMIN_USERNAME", "admin")
 TEST_ADMIN_PASSWORD = os.environ.get("WASHFLOW_TEST_ADMIN_PASSWORD", "admin123")
 
+TEST_STAFF_USERNAME = os.environ.get("WASHFLOW_TEST_STAFF_USERNAME", "staff_demo")
+TEST_STAFF_PASSWORD = os.environ.get("WASHFLOW_TEST_STAFF_PASSWORD", "Staff@1234")
+
 IMPLICIT_WAIT = 5
 EXPLICIT_WAIT = 15
 
@@ -302,3 +305,40 @@ def admin_login(driver, navigate, wait):
     time.sleep(2)
 
     return driver
+
+
+# ============================================================
+# STAFF LOGIN FIXTURE
+# ============================================================
+
+@pytest.fixture
+def staff_login(driver, navigate, wait):
+    """
+    Log in as staff through the unified login page (login.php checks
+    the staff table by username and sends staff to staff_dashboard.php).
+    """
+    navigate("login.php")
+
+    username_field = wait.until(
+        EC.visibility_of_element_located((By.CSS_SELECTOR, "#wfEmail"))
+    )
+    username_field.clear()
+    username_field.send_keys(TEST_STAFF_USERNAME)
+
+    password_field = wait.until(
+        EC.visibility_of_element_located((By.CSS_SELECTOR, "#wfPassword"))
+    )
+    password_field.clear()
+    password_field.send_keys(TEST_STAFF_PASSWORD)
+
+    safe_click(driver, wait, (By.CSS_SELECTOR, "#wfLoginBtn"))
+
+    time.sleep(2)
+
+    return driver
+
+
+def page_name(driver):
+    """Return the file name of the current page, e.g. 'dashboard.php'."""
+    path = urlparse(driver.current_url).path
+    return path.rsplit("/", 1)[-1]
